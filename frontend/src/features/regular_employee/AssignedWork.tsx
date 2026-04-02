@@ -1,17 +1,35 @@
 import type React from "react";
+import { useState } from "react";
 
 
 const AssignedWork: React.FC = () => {
 
+  const [buttonText, setButtonText] = useState("Check In");
+  const [marked, setMarked] = useState(false);
+  const [enabled, setEnabled] = useState(true);
+
 
 
   const handleMarkAttendance = () => {
+
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
+
+          if(marked) {
+            console.log(`Latitude: ${latitude}, Longitude: ${longitude}`);
+            alert(
+              `Checked out successfully at (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`,
+            );
+            setEnabled(false);
+            return;
+          }
+
           console.log(`Latitude: ${latitude}, Longitude: ${longitude}`);
           alert(`Attendance marked successfully at (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`);
+          setButtonText("Check Out");
+          setMarked(true);
         },
         (error) => {
           console.error("Error retrieving location:", error);
@@ -32,12 +50,13 @@ const AssignedWork: React.FC = () => {
         </div>
         <button
           onClick={handleMarkAttendance}
+          disabled = {!enabled}
           className="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-300/40 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center gap-2"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Mark Attendance
+          {buttonText}
         </button>
       </div>
 
